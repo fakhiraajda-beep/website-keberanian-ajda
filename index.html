@@ -1,0 +1,736 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Tiny Universe for You</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #faf6f3;
+    --pink: #d9a0b5;
+    --darkpink: #9d627d;
+    --lavender: #e7dff0;
+    --text: #735a69;
+    --white: #fffdfb;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 10% 10%, #f4e5ec 0, transparent 30%),
+        radial-gradient(circle at 90% 80%, #e9e0f1 0, transparent 30%);
+    z-index: -2;
+}
+
+#stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.star {
+    position: absolute;
+    color: #d4a4bc;
+    animation: twinkle 3s infinite alternate;
+}
+
+@keyframes twinkle {
+    from {opacity: .2; transform: scale(.7);}
+    to {opacity: 1; transform: scale(1.2);}
+}
+
+.page {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+    padding: 35px 22px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    animation: fade 1s ease;
+}
+
+.page.active {
+    display: flex;
+}
+
+@keyframes fade {
+    from {opacity: 0; transform: translateY(15px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+.small-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #b78a9f;
+    margin-bottom: 25px;
+}
+
+h1, h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+}
+
+h1 {
+    font-size: clamp(36px, 8vw, 65px);
+    line-height: 1.2;
+    color: #946b82;
+}
+
+h2 {
+    font-size: 32px;
+    color: #946b82;
+    margin-bottom: 20px;
+}
+
+.italic {
+    font-style: italic;
+}
+
+.description {
+    font-size: 14px;
+    line-height: 2;
+    max-width: 420px;
+    margin: 22px auto;
+    color: #887381;
+}
+
+button {
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.main-btn {
+    background: #c98fa9;
+    color: white;
+    border: none;
+    padding: 15px 27px;
+    border-radius: 50px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-top: 15px;
+    box-shadow: 0 8px 25px #d9a0b540;
+}
+
+.main-btn:hover {
+    transform: translateY(-3px);
+    background: #b87b97;
+    box-shadow: 0 12px 30px #d9a0b560;
+}
+
+.secondary-btn {
+    background: transparent;
+    border: 1px solid #d9a0b5;
+    color: #a4778d;
+    padding: 13px 23px;
+    border-radius: 50px;
+    margin: 10px;
+    font-size: 13px;
+}
+
+.secondary-btn:hover {
+    background: #f4e6ed;
+}
+
+.decor {
+    font-size: 50px;
+    margin-bottom: 25px;
+    animation: float 4s infinite ease-in-out;
+}
+
+@keyframes float {
+    0%,100% {transform: translateY(0);}
+    50% {transform: translateY(-12px);}
+}
+
+/* ENVELOPE */
+
+.envelope {
+    position: relative;
+    width: 230px;
+    height: 155px;
+    background: #e8c4d3;
+    margin: 45px auto;
+    border-radius: 5px;
+    cursor: pointer;
+    box-shadow: 0 15px 30px #b88a9f30;
+}
+
+.envelope::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-left: 115px solid transparent;
+    border-right: 115px solid transparent;
+    border-top: 95px solid #d9a0b5;
+    z-index: 2;
+    transition: transform .6s;
+    transform-origin: top;
+}
+
+.envelope.open::before {
+    transform: rotateX(180deg);
+}
+
+.envelope::after {
+    content: "♡";
+    font-size: 30px;
+    color: #fffafc;
+    position: absolute;
+    top: 65px;
+    left: 100px;
+    z-index: 3;
+}
+
+.envelope-note {
+    position: absolute;
+    background: #fffdfb;
+    width: 190px;
+    height: 130px;
+    left: 20px;
+    top: 10px;
+    transition: .7s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Playfair Display', serif;
+    color: #a4778d;
+    font-style: italic;
+}
+
+.envelope.open .envelope-note {
+    transform: translateY(-100px);
+}
+
+/* CARDS */
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    max-width: 440px;
+    width: 100%;
+    margin: 25px auto;
+}
+
+.card {
+    background: #fffdfb;
+    border: 1px solid #f0dce6;
+    border-radius: 20px;
+    padding: 25px 15px;
+    box-shadow: 0 8px 25px #d5b3c015;
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card .emoji {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.card p {
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* LETTER */
+
+.letter-box {
+    max-width: 500px;
+    width: 100%;
+    background: #fffdfb;
+    padding: 35px 25px;
+    border-radius: 25px;
+    border: 1px solid #f0dce6;
+    box-shadow: 0 15px 40px #d5b3c020;
+    text-align: left;
+}
+
+.letter-box p {
+    font-size: 14px;
+    line-height: 2.2;
+    margin-bottom: 18px;
+}
+
+.signature {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #c98fa9;
+    text-align: right;
+}
+
+.end-options {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    max-width: 350px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.end-options button {
+    background: #fffdfb;
+    border: 1px solid #edd6e2;
+    padding: 16px;
+    border-radius: 20px;
+    color: #89697a;
+    font-size: 13px;
+}
+
+.end-options button:hover {
+    background: #f4e5ed;
+    transform: scale(1.02);
+}
+
+.result {
+    display: none;
+    background: #fffdfb;
+    padding: 25px;
+    border-radius: 20px;
+    max-width: 400px;
+    margin-top: 25px;
+    line-height: 2;
+    font-size: 14px;
+    animation: fade 1s;
+}
+
+.footer {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #bda1af;
+    margin-top: 35px;
+}
+
+.back {
+    color: #b78a9f;
+    border: none;
+    background: none;
+    margin-top: 30px;
+    font-size: 12px;
+}
+
+/* PARTICLES */
+
+.particle {
+    position: fixed;
+    bottom: -40px;
+    pointer-events: none;
+    animation: rise linear forwards;
+    z-index: 0;
+}
+
+@keyframes rise {
+    to {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+@media(max-width:480px) {
+    .card-grid {
+        gap: 10px;
+    }
+    .card {
+        padding: 22px 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="stars"></div>
+
+<!-- PAGE 1 -->
+
+<section class="page active" id="page1">
+
+    <div class="decor">☾</div>
+
+    <p class="small-label">a little something for you</p>
+
+    <h1>A Tiny Universe<br>
+    <span class="italic">Made for You.</span></h1>
+
+    <p class="description">
+        Aku tidak begitu tahu bagaimana cara mengatakannya secara langsung,
+        jadi sebagai gantinya, aku buatkan sesuatu untukmu.
+        Tidak rumit kok, hanya beberapa kata
+        yang kuharap akan kamu baca.
+    </p>
+
+    <button class="main-btn" onclick="goPage(2)">
+        Begin the little journey ✧
+    </button>
+
+    <div class="footer">
+        JUST A LITTLE BIT OF COURAGE
+    </div>
+
+</section>
+
+<!-- PAGE 2 -->
+
+<section class="page" id="page2">
+
+    <p class="small-label">chapter one · a little letter</p>
+
+    <h2>Something is waiting...</h2>
+
+    <p class="description">
+        Ada surat di sini.<br>
+        Butuh sedikit keberanian untuk membuatnya,
+        jadi mungkin kamu bisa meluangkan sedikit
+        waktu juga?
+    </p>
+
+    <div class="envelope" id="envelope" onclick="openEnvelope()">
+        <div class="envelope-note">For someone special ♡</div>
+    </div>
+
+    <p style="font-size:12px;color:#b78a9f;">
+        click the envelope to open it
+    </p>
+
+    <button class="main-btn" id="next2" style="display:none" onclick="goPage(3)">
+        Continue ♡
+    </button>
+
+</section>
+
+<!-- PAGE 3 -->
+
+<section class="page" id="page3">
+
+    <p class="small-label">chapter two · little things</p>
+
+    <h2>Things I appreciate</h2>
+
+    <p class="description">
+        Terkadang, bukan hal-hal besarlah
+        yang membuat seseorang
+        menjadi tak terlupakan,
+        melainkan hal-hal kecil.
+    </p>
+
+    <div class="card-grid">
+
+        <div class="card">
+            <div class="emoji">☁️</div>
+            <p>
+                Momen-momen kecil saat
+                kamu membuat hari-hari biasa
+                terasa sedikit lebih cerah.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🌷</div>
+            <p>
+                Cara Anda memiliki kepribadian
+                unik tersendiri dan
+                cara Anda dalam menjalani diri.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">☀️</div>
+            <p>
+                Kebahagiaan yang muncul
+                saat melihatmu atau
+                mendengar kabar tentangmu.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🌙</div>
+            <p>
+               Dan fakta bahwa entah bagaimana,
+                kamu menjadi seseorang
+                yang aku pikirkan.
+            </p>
+        </div>
+
+    </div>
+
+    <button class="main-btn" onclick="goPage(4)">
+        There's something else... ♡
+    </button>
+
+</section>
+
+<!-- PAGE 4 -->
+
+<section class="page" id="page4">
+
+    <p class="small-label">chapter three · the truth</p>
+
+    <h2>So, here's the thing.</h2>
+
+    <div class="letter-box">
+
+        <p>
+            Hi, you.
+        </p>
+
+        <p>
+            Sebenernya aku nggak tahu harus mulai
+            dari mana, tapi aku rasa aku ingin
+            berhenti menyimpan ini sendirian.
+        </p>
+
+        <p>
+            I like you. I really do.
+            Dan mungkin selama ini aku nggak
+            pernah punya cukup keberanian untuk
+            mengatakannya secara langsung.
+        </p>
+
+        <p>
+            Ada sesuatu tentang kamu yang
+            membuatku senang. Mungkin bukan
+            sesuatu yang bisa dijelaskan dengan
+            sempurna, tapi cukup untuk membuat
+            aku sadar kalau aku punya perasaan
+            lebih ke kamu.
+        </p>
+
+        <p>
+            Aku nggak berharap kamu harus
+            membalas perasaan ini. Aku nggak
+            ingin membuat kamu merasa terbebani
+            atau merasa harus memberikan
+            jawaban tertentu.
+        </p>
+
+        <p>
+            Namun, jika aku boleh meminta satu hal,
+            aku ingin punya kesempatan untuk mengenalmu
+            lebih jauh lagi, berbagi lebih banyak momen
+            bersamamu, dan mungkin, suatu hari nanti,
+            menjadi seseorang yang juga kau pilih.
+        </p>
+
+        <p>
+            Aku berharap suatu hari nanti,
+            kita bisa menjadi sesuatu yang
+            lebih dari sekarang. Aku berharap
+            perasaan ini bisa menemukan tempat
+            yang sama di hatimu.
+        </p>
+
+        <p>
+            Dan jika hari itu tak kunjung tiba,
+ ​​           menurutku tetap tidak masalah
+            bahwa aku sempat merasakan sesuatu yang begitu tulus.
+        </p>
+
+        <p>
+            Jadi, that's it.
+            I just wanted you to know.
+        </p>
+
+        <p class="signature">
+            from someone who likes you ♡
+        </p>
+
+    </div>
+
+    <button class="main-btn" onclick="goPage(5)">
+        One last thing... ✧
+    </button>
+
+</section>
+
+<!-- PAGE 5 -->
+
+<section class="page" id="page5">
+
+    <div class="decor">💌</div>
+
+    <p class="small-label">chapter four · no pressure</p>
+
+    <h2>It's your turn, if you'd like.</h2>
+
+    <p class="description">
+        Kamu tidak wajib memberiku jawaban.
+        Namun, jika kamu ingin mengatakan sesuatu,
+        kamu bisa memilih salah satu dari pilihan ini.
+    </p>
+
+    <div class="end-options">
+
+        <button onclick="showResult(1)">
+            ♡ Sepertinya aku juga menyukaimu
+        </button>
+
+        <button onclick="showResult(2)">
+            ♡ Terima kasih telah memberi tahu saya
+        </button>
+
+        <button onclick="showResult(3)">
+            ♡ Saya butuh waktu untuk berpikir
+        </button>
+
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <button class="back" onclick="goPage(1)">
+        ↺ Start from the beginning
+    </button>
+
+    <div class="footer">
+        END OF THE LITTLE UNIVERSE
+    </div>
+
+</section>
+
+<script>
+
+// PAGE NAVIGATION
+
+function goPage(num) {
+
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+
+    document.getElementById('page' + num).classList.add('active');
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+// ENVELOPE
+
+function openEnvelope() {
+
+    const envelope = document.getElementById('envelope');
+
+    envelope.classList.toggle('open');
+
+    document.getElementById('next2').style.display = 'inline-block';
+}
+
+// RESPONSE
+
+function showResult(choice) {
+
+    const result = document.getElementById('result');
+
+    if (choice === 1) {
+        result.innerHTML =
+        "Wait, really? ♡ Maybe this is the beginning of something lovely. I hope we can get to know each other better.";
+    }
+
+    if (choice === 2) {
+        result.innerHTML =
+        "That's okay. Thank you for reading this and for being honest. I genuinely appreciate it. ♡";
+    }
+
+    if (choice === 3) {
+        result.innerHTML =
+        "Of course. Take your time. You don't have to rush into anything, and I'll respect whatever you feel. 🌷";
+    }
+
+    result.style.display = 'block';
+
+    result.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
+}
+
+// STARS
+
+function createStars() {
+
+    const container = document.getElementById('stars');
+
+    for (let i = 0; i < 70; i++) {
+
+        const star = document.createElement('div');
+
+        star.className = 'star';
+        star.innerHTML = Math.random() > .5 ? '✦' : '✧';
+
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+
+        star.style.fontSize = (8 + Math.random() * 12) + 'px';
+
+        star.style.animationDelay = Math.random() * 3 + 's';
+
+        container.appendChild(star);
+    }
+}
+
+createStars();
+
+// FLOATING PARTICLES
+
+function createParticles() {
+
+    const particle = document.createElement('div');
+
+    particle.className = 'particle';
+
+    const symbols = ['♡', '✧', '🌷', '✦', '⋆'];
+
+    particle.innerHTML =
+    symbols[Math.floor(Math.random() * symbols.length)];
+
+    particle.style.left = Math.random() * 100 + 'vw';
+
+    particle.style.fontSize =
+    (12 + Math.random() * 20) + 'px';
+
+    particle.style.animationDuration =
+    (5 + Math.random() * 6) + 's';
+
+    particle.style.opacity = Math.random() * .6 + .3;
+
+    document.body.appendChild(particle);
+
+    setTimeout(() => {
+        particle.remove();
+    }, 11000);
+}
+
+setInterval(createParticles, 650);
+
+</script>
+
+</body>
+</html>
